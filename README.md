@@ -29,6 +29,8 @@ Use the exact model name from `ollama list`. The first full run can take time. F
 
 Review `answers.json` and correct any unsupported answers before submitting. The 1B model can invent facts. Re-running the command replaces the output file.
 
+To display questions beside answers and flag likely formatting issues, run `python review_answers.py --answers answers.json`. The report cannot determine correctness. The agent now requests a structured final answer when you run it again. Existing answers are unchanged.
+
 ## Submit
 
 After publishing the source and reviewing the answers, run

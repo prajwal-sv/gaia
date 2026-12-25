@@ -176,10 +176,17 @@ Retrieved evidence:
 {context}
 
 Use only facts supported by the evidence.
-If the evidence is insufficient, return Unknown.
-Return only the requested answer.
-Do not invent facts.
+If the evidence is insufficient, set the answer to Unknown.
+Return a JSON object with one key, "answer", whose value is a string.
+Put only the requested answer in that string. Follow the question's format.
+Do not include explanations, citations, or introductory sentences.
 """
 
-    answer = ask_model(final_prompt)
-    return answer.strip() or "Unknown"
+    try:
+        result = parse_action(ask_model(final_prompt, json_mode=True))
+        answer = result.get("answer", "")
+        if isinstance(answer, (str, int, float)) and not isinstance(answer, bool):
+            return str(answer).strip() or "Unknown"
+    except (ValueError, TypeError) as error:
+        log("Invalid final answer:", error)
+    return "Unknown"

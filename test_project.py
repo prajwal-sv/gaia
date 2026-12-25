@@ -24,7 +24,7 @@ class ProjectTests(unittest.TestCase):
         model.side_effect = [
             json.dumps({"tool": "web", "input": "example"}),
             json.dumps({"tool": "answer", "input": "42"}),
-            "42",
+            json.dumps({"answer": "42"}),
         ]
         self.assertEqual(run_agent("What is the answer?"), "42")
         search.assert_called_once_with("example")
@@ -53,7 +53,7 @@ class ProjectTests(unittest.TestCase):
             json.dumps({"tool": "web", "input": "example"}),
             json.dumps({"tool": "page", "input": "https://example.com/article"}),
             json.dumps({"tool": "answer", "input": "42"}),
-            "42",
+            json.dumps({"answer": "42"}),
         ]
         self.assertEqual(run_agent("What is the answer?"), "42")
         read_page.assert_called_once_with("https://example.com/article")
@@ -77,7 +77,7 @@ class ProjectTests(unittest.TestCase):
         model.side_effect = [
             json.dumps({"tool": "wiki", "input": "a long query"}),
             json.dumps({"tool": "answer", "input": "42"}),
-            "42",
+            json.dumps({"answer": "42"}),
         ]
         self.assertEqual(run_agent("Question?"), "42")
         search.assert_called_once_with("a long query")
