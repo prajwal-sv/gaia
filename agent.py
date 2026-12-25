@@ -3,7 +3,7 @@ import sys
 
 from llm import ask_model
 from tools import (
-    calculate, read_web_page, read_wikipedia, result_urls,
+    calculate, find_wikipedia_article, read_web_page, read_wikipedia, result_urls,
     search_web,
 )
 
@@ -124,11 +124,20 @@ Evidence:
                 result = read_web_page(value)
 
             elif tool == "wiki":
-                result = read_wikipedia(value)
+                try:
+                    result = read_wikipedia(value)
+                except Exception as error:
+                    log("Wikipedia title lookup failed:", error)
+                    result = "Page not found."
 
                 if result == "Page not found.":
-                    # A long query is often not an article title. Search the web
-                    # instead of treating unrelated Wikipedia matches as evidence.
+                    try:
+                        result = find_wikipedia_article(value)
+                    except Exception as error:
+                        log("Wikipedia search failed:", error)
+                        result = "Page not found."
+
+                if result == "Page not found.":
                     results = search_web(value)
                     available_pages.update(result_urls(results))
                     result = "\n\n".join(results)

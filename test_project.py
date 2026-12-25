@@ -71,9 +71,10 @@ class ProjectTests(unittest.TestCase):
         read_page.assert_not_called()
 
     @patch("agent.search_web", return_value=["Relevant page\nhttps://example.com/article"])
+    @patch("agent.find_wikipedia_article", return_value="Page not found.")
     @patch("agent.read_wikipedia", return_value="Page not found.")
     @patch("agent.ask_model")
-    def test_missing_wiki_title_uses_web(self, model, wiki, search):
+    def test_missing_wiki_title_uses_web(self, model, wiki, find, search):
         model.side_effect = [
             json.dumps({"tool": "wiki", "input": "a long query"}),
             json.dumps({"tool": "answer", "input": "42"}),
@@ -81,6 +82,18 @@ class ProjectTests(unittest.TestCase):
         ]
         self.assertEqual(run_agent("Question?"), "42")
         search.assert_called_once_with("a long query")
+
+    @patch("agent.find_wikipedia_article", return_value="Wikipedia search result: Example\n42")
+    @patch("agent.read_wikipedia", side_effect=ValueError("lookup failed"))
+    @patch("agent.ask_model")
+    def test_wiki_search_after_title_failure(self, model, wiki, find):
+        model.side_effect = [
+            json.dumps({"tool": "wiki", "input": "example facts"}),
+            json.dumps({"tool": "answer", "input": "42"}),
+            json.dumps({"answer": "42"}),
+        ]
+        self.assertEqual(run_agent("What is the answer?"), "42")
+        find.assert_called_once_with("example facts")
 
 
 if __name__ == "__main__":

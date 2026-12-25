@@ -35,6 +35,25 @@ def search_wikipedia(query):
     return results
 
 
+def find_wikipedia_article(query):
+    """Find a real article when the model supplies search terms as a title."""
+    params = {
+        "action": "query", "list": "search", "srsearch": query,
+        "srlimit": 3, "format": "json",
+    }
+    response = requests.get(
+        "https://en.wikipedia.org/w/api.php", params=params,
+        headers={"User-Agent": "GAIAStudentProject/1.0"}, timeout=25,
+    )
+    response.raise_for_status()
+    results = response.json().get("query", {}).get("search", [])
+    if not results:
+        return "Page not found."
+    title = results[0]["title"]
+    article = read_wikipedia(title)
+    return f"Wikipedia search result: {title}\n{article}" if article != "Page not found." else article
+
+
 def calculate(expression):
     """Evaluate basic arithmetic only. Never execute Python from a question."""
     operations = {

@@ -21,7 +21,7 @@ Install Python 3.10+ and start Ollama. Check your model with `ollama list`. In a
 
 ```bash
 python -m pip install -r requirements.txt
-export OLLAMA_MODEL="llama3.2:1b"
+export OLLAMA_MODEL="qwen2.5:3b"
 python main.py --all --output answers.json
 ```
 
